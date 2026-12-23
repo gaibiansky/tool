@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <!-- 移动端适配核心标签 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="Bookmark" href="http://www.fawu.xyz/favicon.ico">
+    <title>案件受理费计算器</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            background:#f5f7fa;
+            font-family:"微软雅黑",Microsoft YaHei;
+            padding:20px 12px;
+        }
+        .container{
+            max-width:550px;
+            width:100%;
+            margin:0 auto;
+            background:#fff;
+            border-radius:12px;
+            box-shadow:0 4px 15px rgba(0,0,0,0.1);
+            overflow:hidden;
+        }
+        .title{
+            background:#FFFADF;
+            padding:16px 10px;
+            text-align:center;
+            color:#008000;
+            font-size:20px;
+            font-weight:bold;
+        }
+        .tip{
+            background:#FFF4F9;
+            padding:10px;
+            text-align:center;
+            font-size:13px;
+            color:#666;
+        }
+        .content{
+            padding:20px 16px;
+            background:#EDFEEE;
+        }
+        /* 输入行 和结果行统一flex样式，无任何间隔 */
+        .input-row,
+        .result-item{
+            display:flex;
+            align-items:center;
+            margin-bottom:14px;
+            font-size:15px;
+            flex-wrap:wrap;
+            gap:0;
+        }
+        .input-row label,
+        .result-item label{
+            width:130px;
+            font-weight:bold;
+            flex-shrink:0;
+            margin-bottom:0;
+            padding-right:0;
+        }
+        .input-box,
+        .result-box{
+            flex:1;
+            min-width:140px;
+        }
+        .input-box{
+            padding:12px 14px;
+            font-size:16px;
+            border:1px solid #ddd;
+            border-radius:6px;
+            outline:none;
+            -webkit-appearance:none;
+        }
+        .calc-btn{
+            width:100%;
+            padding:14px;
+            background:#008000;
+            color:#fff;
+            font-size:16px;
+            font-weight:bold;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            margin-bottom:22px;
+            min-height:48px;
+        }
+        .calc-btn:active{
+            background:#006600;
+        }
+        .result-box{
+            padding:9px 12px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            background:#fff;
+            font-size:15px;
+        }
+        .reset-btn{
+            width:100%;
+            padding:12px;
+            min-height:44px;
+            background:#e74c3c;
+            color:#fff;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            margin-top:8px;
+            font-size:15px;
+        }
+        .reset-btn:active{
+            background:#c0392b;
+        }
+
+        /* 小屏统一处理：保持同行、无空隙、框200px */
+        @media screen and (max-width: 400px){
+            body{
+                padding:12px 8px;
+            }
+            .title{
+                font-size:18px;
+                padding:14px 8px;
+            }
+            .content{
+                padding:16px 12px;
+            }
+            .input-row label,
+            .result-item label{
+                width:110px;
+                flex-shrink:0;
+                padding-right:0;
+            }
+            .input-box,
+            .result-box{
+                flex:none;
+                width:200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="title">法院案件受理保全执行费用计算</div>
+    <div class="tip">计算结果仅供参考，以当地法院收费为准</div>
+    
+    <div class="content">
+        <div class="input-row">
+            <label>输入标的金额：</label>
+            <input type="text" id="money" class="input-box" placeholder="标的金额">
+        </div>
+
+        <button class="calc-btn" onclick="calcAll()">一键计算费用</button>
+
+        <!-- 结果区域 -->
+        <div class="result-item">
+            <label>诉讼受理费：</label>
+            <div id="res1" class="result-box">0.00</div>
+        </div>
+        <div class="result-item">
+            <label>诉讼费减半：</label>
+            <div id="resHalf" class="result-box">0.00</div>
+        </div>
+        <div class="result-item">
+            <label>财产保全费：</label>
+            <div id="res2" class="result-box">0.00</div>
+        </div>
+        <div class="result-item">
+            <label>法院执行费：</label>
+            <div id="res3" class="result-box">0.00</div>
+        </div>
+
+        <button class="reset-btn" onclick="resetAll()">清空重置</button>
+    </div>
+</div>
+
+<script>
+function calcAll(){
+    var val = parseFloat(document.getElementById('money').value) || 0;
+    var shou = calcShou(val);
+    var bao = calcBao(val);
+    var zhi = calcZhi(val);
+    var half = shou / 2;
+    
+    document.getElementById('res1').innerText = shou.toFixed(2);
+    document.getElementById('resHalf').innerText = half.toFixed(2);
+    document.getElementById('res2').innerText = bao.toFixed(2);
+    document.getElementById('res3').innerText = zhi.toFixed(2);
+}
+
+// 受理费计算
+function calcShou(shuru){
+    var result = 0;
+    if (shuru>0 && shuru<=10000) result=50;
+    else if (shuru>10000 && shuru<=100000) result=shuru*0.025-200;
+    else if (shuru>100000 && shuru<=200000) result=shuru*0.02+300;
+    else if (shuru>200000 && shuru<=500000) result=shuru*0.015+1300;
+    else if (shuru>500000 && shuru<=1000000) result=shuru*0.01+3800;
+    else if (shuru>1000000 && shuru<=2000000) result=shuru*0.009+4800;
+    else if (shuru>2000000 && shuru<=5000000) result=shuru*0.008+6800;
+    else if (shuru>5000000 && shuru<=10000000) result=shuru*0.007+11800;
+    else if (shuru>10000000 && shuru<=20000000) result=shuru*0.006+21800;
+    else if (shuru>20000000) result=shuru*0.005+41800;
+    return result<0 ? 0 : result;
+}
+
+// 保全费
+function calcBao(shuru){
+    var result=0;
+    if(shuru>0 && shuru<=1000) result=30;
+    else if(shuru>1000 && shuru<=100000) result=shuru*0.01+20;
+    else if(shuru>100000) result=shuru*0.005+520;
+    if(result>=5000) result=5000;
+    return result<0 ? 0 : result;
+}
+
+// 执行费
+function calcZhi(shuru){
+    var result=0;
+    if(shuru>0 && shuru<10000) result=50;
+    else if(shuru>=10000 && shuru<=500000) result=shuru*0.015-100;
+    else if(shuru>=500000 && shuru<=5000000) result=shuru*0.01+2400;
+    else if(shuru>10000000) result=shuru*0.001+67400;
+    return result<0 ? 0 : result;
+}
+
+// 清空重置
+function resetAll(){
+    document.getElementById('money').value = '';
+    document.getElementById('res1').innerText = '0.00';
+    document.getElementById('resHalf').innerText = '0.00';
+    document.getElementById('res2').innerText = '0.00';
+    document.getElementById('res3').innerText = '0.00';
+}
+</script>
+
+</body>
+</html>

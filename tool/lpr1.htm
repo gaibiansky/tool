@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="Bookmark" href="http://www.fawu.xyz/favicon.ico">
+    <title>利息和LPR分段计算器</title>
+    <meta name="keywords" content="利息和LPR分段计算器">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            opacity: 0.85;
+            font-size: 14px;
+        }
+
+        .input-section {
+            padding: 22px 25px;
+            background: #f8f9fa;
+        }
+
+        /* 第一行：本金、开始、结束日期三栏均分 */
+        .form-row-1 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-row-2 {
+            margin-bottom: 18px;
+        }
+
+        .form-group > label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        /* ========== 全局统一输入/下拉基础规范 ========== */
+        .form-group input:not(.custom-rate-input),
+        .form-group select:not(.custom-rate-unit),
+        .custom-rate-input,
+        .custom-rate-unit {
+            height: 32px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fff;
+        }
+
+        /* 本金、日期输入框 */
+        .form-group input:not(.custom-rate-input),
+        .form-group select:not(.custom-rate-unit) {
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        /* 计息整行横向容器，全部垂直居中 */
+        .radio-full-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: nowrap;
+        }
+
+        /* 计息标题标签等高32px */
+        .title-label {
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            margin-right: 0;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* 单选选项容器 */
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: nowrap;
+        }
+
+        /* 单选单项：统一高度32px，文字在前、单选在后 */
+        .radio-option {
+            display: inline-flex;
+            align-items: center;
+            flex-direction: row-reverse;
+            height: 32px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .radio-option input {
+            margin-left: 6px;
+            margin-right: 0;
+        }
+
+        /* 自定义利率输入+年月下拉行 */
+        .custom-rate-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .custom-rate-input {
+            width: 40px;
+            padding: 0 4px;
+            text-align: right;
+        }
+
+        .custom-rate-unit {
+            width: 46px;
+            padding: 0 3px;
+        }
+
+        /* 去除数字输入框默认上下箭头 */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 17px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        /* 计算明细区域 */
+        .result-section {
+            padding: 22px 25px;
+        }
+        .details h3 {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 18px;
+            font-size: 16px;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f1f5f9;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .highlight {
+            background-color: #e3f2fd !important;
+            font-weight: 600;
+        }
+        .lpr-value {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .multiplied {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .disclaimer {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* 移动端自适应换行 */
+        @media (max-width: 680px) {
+            .form-row-1 {
+                grid-template-columns: 1fr;
+            }
+            .radio-full-row {
+                flex-wrap: wrap;
+                gap: 12px 16px;
+            }
+            .radio-group {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>利息和LPR分段计算器</h1>
+            <p>闰年自动区分365/366天，自定义月利率按自然月精准计息</p>
+        </header>
+
+        <div class="input-section">
+            <!-- 第一行：本金、开始日期、结束日期 -->
+            <div class="form-row-1">
+                <div class="form-group">
+                    <label for="principal">案款本金 (元)</label>
+                    <input type="number" id="principal" value="10000" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="start-date">开始日期</label>
+                    <input type="date" id="start-date" value="2023-01-01">
+                </div>
+                <div class="form-group">
+                    <label for="end-date">结束日期</label>
+                    <input type="date" id="end-date" value="2024-01-01">
+                </div>
+            </div>
+
+            <!-- 第二行：计息标题、单选组、自定义输入整行统一高度 -->
+            <div class="form-row-2">
+                <div class="form-group">
+                    <div class="radio-full-row">
+                        <span class="title-label">计息方式</span>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                分段LPR
+                                <input type="radio" name="interest-type" value="average" checked>
+                            </label>
+                            <label class="radio-option">
+                                分段LPR的4倍
+                                <input type="radio" name="interest-type" value="multiplied">
+                            </label>
+                            <label class="radio-option">
+                                自定义
+                                <input type="radio" name="interest-type" value="custom">
+                            </label>
+                        </div>
+                        <div class="custom-rate-row">
+                            <input type="number" id="custom-rate" class="custom-rate-input" placeholder="0.0">
+                            <select id="custom-rate-unit" class="custom-rate-unit">
+                                <option value="year">年</option>
+                                <option value="month">月</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="calculate-btn" class="calculate-btn">计算利息</button>
+        </div>
+
+        <!-- 下方计算明细 -->
+        <div class="result-section">
+            <div class="details">
+                <h3>计算明细</h3>
+                <div class="table-container">
+                    <table id="details-table">
+                        <thead>
+                            <tr>
+                                <th>时间段</th>
+                                <th>天数</th>
+                                <th>LPR利率</th>
+                                <th>实际利率</th>
+                                <th>利息(元)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2023-01-01 至 2023-06-20</td>
+                                <td>170</td>
+                                <td class="lpr-value">3.65%</td>
+                                <td class="lpr-value">3.65%</td>
+                                <td>170.00</td>
+                            </tr>
+                            <tr>
+                                <td>2023-06-20 至 2023-08-21</td>
+                                <td>62</td>
+                                <td class="lpr-value">3.55%</td>
+                                <td class="lpr-value">3.55%</td>
+                                <td>60.30</td>
+                            </tr>
+                            <tr>
+                                <td>2023-08-21 至 2024-01-01</td>
+                                <td>133</td>
+                                <td class="lpr-value">3.45%</td>
+                                <td class="lpr-value">3.45%</td>
+                                <td>125.71</td>
+                            </tr>
+                            <tr class="highlight">
+                                <td><strong>利息总计</strong></td>
+                                <td><strong>365</strong></td>
+                                <td></td>
+                                <td></td>
+                                <td><strong>356.01</strong></td>
+                            </tr>
+                            <tr class="highlight">
+                                <td><strong>本息总和</strong></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td><strong>10356.01</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="disclaimer">
+                <p><strong>说明：</strong>1、年利率自动区分平年365天、闰年366天；2、自定义月利率按真实自然月拆分计息，整月全额计息，不足一月按当月天数折算；3、起止日均计入计息天数，结果仅供参考，不作为正式金融建议。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const principalInput = document.getElementById('principal');
+        const startDateInput = document.getElementById('start-date');
+        const endDateInput = document.getElementById('end-date');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const customRateInput = document.getElementById('custom-rate');
+        const customRateUnitSelect = document.getElementById('custom-rate-unit');
+        const detailsTable = document.getElementById('details-table');
+
+        // LPR历史1年期数据
+        const lprHistory = [
+            { date: '2019-08-20', rate: 4.25 },
+            { date: '2019-09-20', rate: 4.20 },
+            { date: '2019-11-20', rate: 4.15 },
+            { date: '2020-02-20', rate: 4.05 },
+            { date: '2020-04-20', rate: 3.85 },
+            { date: '2021-12-20', rate: 3.80 },
+            { date: '2022-01-20', rate: 3.70 },
+            { date: '2022-08-22', rate: 3.65 },
+            { date: '2023-06-20', rate: 3.55 },
+            { date: '2023-08-21', rate: 3.45 },
+            { date: '2024-07-22', rate: 3.35 },
+            { date: '2024-10-21', rate: 3.10 },
+            { date: '2025-08-20', rate: 3.00 }
+        ];
+
+        // 判断闰年，返回当年总天数366/365
+        function getYearDays(year) {
+            return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0) ? 366 : 365;
+        }
+
+        // 获取当月总天数
+        function getMonthDayCount(y, m) {
+            return new Date(y, m, 0).getDate();
+        }
+
+        // 计算两日期间隔天数（不算尾）
+        function getDayDiff(d1, d2) {
+            const ms = d2 - d1;
+            return Math.floor(ms / (1000 * 60 * 60 * 24));
+        }
+
+        // 自定义月利率-自然月精准计息
+        function calcMonthRateInterest(principal, monthRatePercent, segStart, segEnd) {
+            const monthRate = monthRatePercent / 100;
+            let interest = 0;
+            let cur = new Date(segStart);
+            const end = new Date(segEnd);
+            while (true) {
+                const y = cur.getFullYear();
+                const m = cur.getMonth() + 1;
+                const monthLastDay = getMonthDayCount(y, m);
+                const monthEndDate = new Date(y, m, monthLastDay);
+                if (monthEndDate >= end) {
+                    const days = getDayDiff(cur, end) + 1;
+                    interest += principal * monthRate * (days / monthLastDay);
+                    break;
+                } else {
+                    interest += principal * monthRate;
+                    cur = new Date(y, m, 1);
+                    cur.setMonth(cur.getMonth() + 1);
+                }
+            }
+            return interest;
+        }
+
+        // 年利率计息（自动拆分跨年，区分闰年366/平年365）
+        function calcYearRateInterest(principal, yearRatePercent, segStart, segEnd) {
+            const yearRate = yearRatePercent / 100;
+            let interest = 0;
+            let curDate = new Date(segStart);
+            const endDate = new Date(segEnd);
+            while (curDate < endDate) {
+                const curYear = curDate.getFullYear();
+                const yearLastDay = new Date(curYear, 11, 31);
+                let segEnd = yearLastDay < endDate ? yearLastDay : endDate;
+                const diff = getDayDiff(curDate, segEnd);
+                const days = diff + 1;
+                const daysOfYear = getYearDays(curYear);
+                interest += principal * yearRate * (days / daysOfYear);
+                if (segEnd >= endDate) break;
+                curDate = new Date(curYear + 1, 0, 1);
+            }
+            return interest;
+        }
+
+        // 主计算函数
+        function calculateInterest() {
+            const principal = parseFloat(principalInput.value) || 1000000;
+            const startDate = new Date(startDateInput.value);
+            const endDate = new Date(endDateInput.value);
+            const interestType = document.querySelector('input[name="interest-type"]:checked').value;
+            let customRate = parseFloat(customRateInput.value) || 0;
+
+            // 总天数 算头算尾
+            const diffDayTotal = getDayDiff(startDate, endDate);
+            const totalDaysAll = diffDayTotal + 1;
+
+            let periods = [];
+            if (interestType === 'custom') {
+                periods = [{ start: startDate, end: endDate, rate: customRate }];
+            } else {
+                periods = getLprPeriods(startDate, endDate);
+            }
+
+            let totalInterestVal = 0;
+            let totalDays = 0;
+            const detailsRows = [];
+
+            periods.forEach(period => {
+                const segDiff = getDayDiff(period.start, period.end);
+                const periodDays = segDiff + 1;
+                totalDays += periodDays;
+
+                let actualRate = period.rate;
+                if (interestType === 'multiplied') actualRate = period.rate * 4;
+
+                let periodInterest = 0;
+                if (interestType === 'custom') {
+                    const unit = customRateUnitSelect.value;
+                    if (unit === 'month') {
+                        periodInterest = calcMonthRateInterest(principal, actualRate, period.start, period.end);
+                    } else {
+                        periodInterest = calcYearRateInterest(principal, actualRate, period.start, period.end);
+                    }
+                } else {
+                    // LPR年利率，自动区分闰年天数
+                    periodInterest = calcYearRateInterest(principal, actualRate, period.start, period.end);
+                }
+
+                totalInterestVal += periodInterest;
+                detailsRows.push({
+                    start: formatDate(period.start),
+                    end: formatDate(period.end),
+                    days: periodDays,
+                    lprRate: period.rate,
+                    actualRate: actualRate,
+                    interest: periodInterest
+                });
+            });
+
+            updateResults(principal, totalDaysAll, totalInterestVal, detailsRows);
+        }
+
+        // 获取LPR分段区间
+        function getLprPeriods(startDate, endDate) {
+            const periods = [];
+            const lprChanges = lprHistory
+                .map(item => ({ date: new Date(item.date), rate: item.rate }))
+                .filter(item => item.date > startDate && item.date <= endDate)
+                .sort((a, b) => a.date - b.date);
+
+            if (lprChanges.length === 0) {
+                const r = getLprRate(startDate);
+                periods.push({ start: startDate, end: endDate, rate: r });
+                return periods;
+            }
+
+            const firstRate = getLprRate(startDate);
+            periods.push({ start: startDate, end: lprChanges[0].date, rate: firstRate });
+            for (let i = 0; i < lprChanges.length - 1; i++) {
+                periods.push({
+                    start: lprChanges[i].date,
+                    end: lprChanges[i + 1].date,
+                    rate: lprChanges[i].rate
+                });
+            }
+            periods.push({
+                start: lprChanges[lprChanges.length - 1].date,
+                end: endDate,
+                rate: lprChanges[lprChanges.length - 1].rate
+            });
+            return periods;
+        }
+
+        // 查询对应日期LPR
+        function getLprRate(date) {
+            for (let i = lprHistory.length - 1; i >= 0; i--) {
+                const d = new Date(lprHistory[i].date);
+                if (d <= date) return lprHistory[i].rate;
+            }
+            return lprHistory[lprHistory.length - 1].rate;
+        }
+
+        // 渲染表格
+        function updateResults(principal, days, totalInterestVal, detailsRows) {
+            let html = `
+                <thead>
+                    <tr>
+                        <th>时间段</th>
+                        <th>天数</th>
+                        <th>LPR利率</th>
+                        <th>实际利率</th>
+                        <th>利息(元)</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+            const type = document.querySelector('input[name="interest-type"]:checked').value;
+            detailsRows.forEach(row => {
+                const cls = (type === 'multiplied' && row.actualRate !== row.lprRate) ? 'multiplied' : 'lpr-value';
+                html += `
+                    <tr>
+                        <td>${row.start} 至 ${row.end}</td>
+                        <td>${row.days}</td>
+                        <td class="lpr-value">${row.lprRate.toFixed(2)}%</td>
+                        <td class="${cls}">${row.actualRate.toFixed(2)}%</td>
+                        <td>${row.interest.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            const highlightCls = type === 'multiplied' ? 'multiplied' : 'lpr-value';
+            html += `
+                <tr class="highlight">
+                    <td><strong>利息总计</strong></td>
+                    <td><strong>${days}</strong></td>
+                    <td></td>
+                    <td class="${highlightCls}"></td>
+                    <td><strong>${totalInterestVal.toFixed(2)}</strong></td>
+                </tr>
+                <tr class="highlight">
+                    <td><strong>本息总和</strong></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td><strong>${(principal + totalInterestVal).toFixed(2)}</strong></td>
+                </tr>
+            </tbody>`;
+            detailsTable.innerHTML = html;
+        }
+
+        // 日期格式化 YYYY-MM-DD
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // 切换自定义输入显示隐藏
+        function toggleCustomInput() {
+            const val = document.querySelector('input[name="interest-type"]:checked').value;
+            if (val === 'custom') {
+                customRateInput.style.display = 'inline-block';
+                customRateUnitSelect.style.display = 'inline-block';
+            } else {
+                customRateInput.style.display = 'none';
+                customRateUnitSelect.style.display = 'none';
+            }
+        }
+
+        // 绑定事件
+        calculateBtn.addEventListener('click', calculateInterest);
+        document.querySelectorAll('input[name="interest-type"]').forEach(radio => {
+            radio.addEventListener('change', toggleCustomInput);
+        });
+        toggleCustomInput();
+    </script>
+</body>
+</html>

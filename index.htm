@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" href="favicon.ico">
+    <title>法律服务导航</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        /* 飞机动画画布背景 */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            opacity: 0.95;
+            pointer-events: none;
+        }
+        body {
+            background-color: #343C4A;
+            background-image: none;
+            background-blend-mode: normal;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 26px 14px;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+        .header-box {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .url {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+        /* 百度搜索框 再次缩小优化 */
+        .search-wrap {
+            width: 100%;
+        }
+        .search-form {
+            display: flex;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .search-input {
+            flex: 1;
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 0;
+        }
+        .search-input::placeholder {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+        .search-btn {
+            padding: 0 14px;
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .search-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        /* 链接按钮容器 整体缩小 */
+        .link-group {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .link-btn {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .link-btn:hover {
+            transform: scale(1.01);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+        /* 8组渐变不变 */
+        .color1 {
+            background: linear-gradient(90deg, #7b61ff, #6366f1);
+        }
+        .color2 {
+            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+        }
+        .color3 {
+            background: linear-gradient(90deg, #ec4899, #db2777);
+        }
+        .color4 {
+            background: linear-gradient(90deg, #14b8a6, #0d9488);
+        }
+        .color5 {
+            background: linear-gradient(90deg, #f97316, #ea580c);
+        }
+        .color6 {
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+        }
+        .color7 {
+            background: linear-gradient(90deg, #0ea5e9, #0284c7);
+        }
+        .color8 {
+            background: linear-gradient(90deg, #f43f5e, #e11d48);
+        }
+
+        /* 手机端媒体查询 极致紧凑适配 */
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 16px 10px;
+            }
+            .header-box {
+                margin-bottom: 14px;
+            }
+            .title {
+                font-size: 1.3rem;
+            }
+            .url {
+                font-size: 0.82rem;
+            }
+            .search-input,
+            .search-btn,
+            .link-btn {
+                font-size: 0.82rem;
+            }
+            .search-input {
+                padding: 7px 10px;
+            }
+            .search-btn {
+                padding: 0 10px;
+            }
+            .link-btn {
+                padding: 8px 12px;
+            }
+            .link-group {
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 飞机轨迹动画背景层 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="header-box">
+        <h1 class="title">法律服务导航</h1>
+        <div class="url">有需要再添加</div>
+        <!-- 百度搜索框 -->
+        <div class="search-wrap">
+            <form class="search-form" action="https://www.baidu.com/s" method="get" target="_blank">
+                <input class="search-input" type="text" name="wd" placeholder="搜索关键词">
+                <button class="search-btn" type="submit">百度一下</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="link-group">
+<a href="https://gaibian.5ddd.com/" target="_blank" class="link-btn color6"><span>NAS服务器</span></a>
+<a href="tool/lian.htm" target="_blank" class="link-btn color5"><span>立案模板</span></a>
+<a href="tool/ssf.htm" target="_blank" class="link-btn color2"><span>案件受理保全执行费用计算器</span></a>
+<a href="tool/lpr.htm" target="_blank" class="link-btn color3"><span>案件利息和LPR利息分段计算器</span></a>
+<a href="https://zxgk.court.gov.cn/zhzxgk/" target="_blank" class="link-btn color4"><span>法院执行信息公开网</span></a>
+<a href="https://law.wkinfo.com.cn/judgment-documents/list?simple=" target="_blank" class="link-btn color5"><span>威科先行</span></a>
+<a href="https://www.gsxt.gov.cn/index.html" target="_blank" class="link-btn color1"><span>国家企业信用信息公示系统</span></a>
+<a href="https://tiaojie.court.gov.cn/tjy/#/login" target="_blank" class="link-btn color7"><span>法院多元调解平台</span></a>
+<a href="https://jttj.court.gov.cn/#/homePageLogin/appraisal" target="_blank" class="link-btn color8"><span>法院道路交通事故诉前调解平台</span></a>
+    </div>
+
+<script>
+(function () {
+    const unit = 50;
+    let canvas, context, height, width, xAxis, yAxis, draw;
+    const planeImg = new Image();
+    planeImg.src = "img/lanse.png";
+
+    function init() {
+        canvas = document.getElementById("bg-canvas");
+        context = canvas.getContext("2d");
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+    }
+
+    function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        // 飞机轨迹垂直固定120px
+        xAxis = 120;
+        yAxis = Math.floor(width / 2) - 180;
+    }
+
+    function drawSineGradient(t, unitval, offset, direction, color) {
+        context.beginPath();
+        let points = [];
+        const endPos = yAxis + 350;
+        for (let i = yAxis; i <= endPos; i += 10) {
+            let x = t + (-yAxis + i) / unitval;
+            let y = Math.sin(x) * direction;
+            let px = i + offset;
+            let py = (unitval / 3) * y + xAxis;
+            points.push({x: px, y: py});
+        }
+        if (points.length < 2) return;
+
+        let grad = context.createLinearGradient(
+            points[0].x, points[0].y,
+            points[points.length - 1].x, points[points.length - 1].y
+        );
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, color.replace("1)","0)").replace("1,","0,"));
+        context.strokeStyle = grad;
+        context.lineWidth = 3;
+
+        context.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+            context.lineTo(points[i].x, points[i].y);
+        }
+        context.stroke();
+    }
+
+    function drawPlane(t, unitVal, offset, direction) {
+        let planeX = yAxis + offset;
+        let planeY = xAxis + (unitVal / 3) * Math.sin(t) * direction;
+        let slope = Math.cos(t) * direction;
+        let angle = Math.atan2(slope, 1);
+
+        context.save();
+        context.translate(planeX, planeY);
+        context.rotate(angle);
+        context.drawImage(planeImg, -29, -16);
+        context.restore();
+    }
+
+    draw = function () {
+        context.clearRect(0, 0, width, height);
+
+        drawSineGradient(draw.t, unit,      0,  1, "rgba(189, 106, 155, 1)");
+        drawSineGradient(draw.t, unit*2,   50, -1, "rgba(151, 204, 18, 1)");
+        drawSineGradient(draw.t, unit*2,  100,  1, "rgba(245, 223, 22, 1)");
+        drawSineGradient(draw.t, unit/1.5, 150, -1, "rgba(204, 63, 24, 1)");
+
+        drawPlane(draw.t, unit,      0,  1);
+        drawPlane(draw.t, unit*2,   50, -1);
+        drawPlane(draw.t, unit*2,  100,  1);
+        drawPlane(draw.t, unit/1.5, 150, -1);
+
+        draw.seconds -= 0.007;
+        draw.t = draw.seconds * Math.PI;
+        setTimeout(draw , 35);
+    };
+
+    draw.seconds = 0;
+    draw.t = 0;
+
+    init();
+    draw();
+})();
+</script>
+<!--服务器倒计时-->
+<div id="cd" style="text-align:center;padding:15px;font-size:16px;">
+服务器还剩<span id="t"></span>
+</div>
+<script>
+const end = new Date("2027-02-04").getTime();
+function cd(){
+  const d=end-Date.now();
+  if(d<=0)return document.getElementById("t").textContent="已到期";
+  const day=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);
+  document.getElementById("t").textContent=`${day}天${h}时${m}分${s}秒`;
+}
+cd();setInterval(cd,1000);
+</script>
+<!--服务器倒计时-->
+</body>
+</html>
