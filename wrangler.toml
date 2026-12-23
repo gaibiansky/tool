@@ -1,7 +1,6 @@
 name = "tool"
-main = "_worker.js"
+main = "entry.js"
 compatibility_date = "2026-12-23"
 
-# 静态资源目录，. 代表仓库根目录
 [assets]
 directory = "."
